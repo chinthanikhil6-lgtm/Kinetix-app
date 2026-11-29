@@ -51,11 +51,15 @@ Kinetix is a responsive, mobile-first Indian Rupee (`₹`) expense and cashflow 
 
 ```text
 kinetix-app/
-├── index.html       # Complete single-page web application (UI + Firebase SDK integration)
-├── firestore.rules  # Owner-only, email-verified Cloud Firestore security rules
-├── firebase.json    # Firebase Hosting & Firestore deployment configuration
-├── .firebaserc      # Firebase project alias configuration
-└── https_server.py  # Local HTTPS development server helper
+├── public/
+│   ├── index.html           # Single-page web application markup & styles
+│   ├── app.js               # Application logic & Firebase SDK integration
+│   └── tailwind-config.js   # Tailwind theme tokens configuration
+├── firestore.rules          # Owner-only, email-verified Cloud Firestore security rules
+├── firebase.json            # Firebase Hosting (headers, rewrites) & Firestore config
+├── .firebaserc              # Firebase project alias configuration
+├── .gitignore               # Excludes local TLS certs, Firebase cache, and secrets
+└── https_server.py          # Local HTTPS development server helper (127.0.0.1 only)
 ```
 
 ---

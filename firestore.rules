@@ -12,21 +12,21 @@ service cloud.firestore {
     // ownership with a verified email address):
     //
     // 1. Collection: /users/{uid}/transactions/{txId}
-    //    Document ID: {txId}
+    //    Document ID: {txId} (^[a-zA-Z0-9_-]{1,64}$, non-prototype-polluting)
     //    Fields:
-    //      - id: string (required, non-empty, <= 64 chars, immutable)
+    //      - id: string (required, 1..64 chars, matches {txId} and safe ID charset, immutable)
     //      - type: string (required, 'expense' or 'income')
     //      - amount: number (required, > 0 and <= 1000000000)
-    //      - category: string (required, non-empty, <= 64 chars)
+    //      - category: string (required, 1..64 chars, matches safe ID charset)
     //      - memo: string (required, 0..200 chars)
-    //      - timestamp: string (required, non-empty, <= 64 chars)
+    //      - timestamp: string (required, 1..64 chars, ISO-8601 format)
     //
     // 2. Collection: /users/{uid}/categories/{catId}
-    //    Document ID: {catId}
+    //    Document ID: {catId} (^[a-zA-Z0-9_-]{1,64}$, non-prototype-polluting)
     //    Fields:
-    //      - id: string (required, non-empty, <= 64 chars, immutable)
-    //      - name: string (required, non-empty, <= 40 chars)
-    //      - emoji: string (required, non-empty, <= 16 chars)
+    //      - id: string (required, 1..64 chars, matches {catId} and safe ID charset, immutable)
+    //      - name: string (required, 1..40 chars)
+    //      - emoji: string (required, 1..16 chars, disallows < > " ' `)
     //
     // 3. Collection: /users/{uid}/settings/{docId}
     //    Document ID: 'preferences' only
@@ -36,7 +36,7 @@ service cloud.firestore {
     //      - minute: int (required, 0..59)
     //      - ampm: string (required, 'AM' or 'PM')
     //      - note: string (required, 0..120 chars)
-    //      - lastFiredDate: string (required, 0..20 chars)
+    //      - lastFiredDate: string (required, 0..20 chars, '' or 'YYYY-MM-DD')
     //
     // ===============================================================
 
@@ -63,21 +63,53 @@ service cloud.firestore {
              isEmailVerified();
     }
 
-    // Validate that the document contains only the allowed fields
-    function hasOnlyAllowedFields(fields) {
-      return request.resource.data.keys().hasOnly(fields);
+    // Validate that the document data contains only the allowed fields
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
     }
 
-    // Validate that all required fields exist
-    function hasRequiredFields(fields) {
-      return request.resource.data.keys().hasAll(fields);
+    // Validate that all required fields exist in the document data
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
     }
 
-    // Validate string type and inclusive length bounds
-    function validStringLength(field, minLen, maxLen) {
-      return request.resource.data[field] is string &&
-             request.resource.data[field].size() >= minLen &&
-             request.resource.data[field].size() <= maxLen;
+    // Validate string type and inclusive length bounds on a document data field
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+             data[field].size() >= minLen &&
+             data[field].size() <= maxLen;
+    }
+
+    // Validate safe identifier format (alphanumeric, _, -, 1..64 chars, no prototype keys)
+    function isSafeIdentifier(value) {
+      return value is string &&
+             value.size() >= 1 &&
+             value.size() <= 64 &&
+             value.matches('^[a-zA-Z0-9_-]{1,64}$') &&
+             !(value in ['__proto__', 'constructor', 'prototype']);
+    }
+
+    // Validate ISO-8601 timestamp string (YYYY-MM-DDTHH:MM:SS[.ffffff](Z|+HH:MM|-HH:MM))
+    function isValidIsoTimestamp(value) {
+      return value is string &&
+             value.size() >= 1 &&
+             value.size() <= 64 &&
+             value.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})$');
+    }
+
+    // Validate optional date key (empty string or YYYY-MM-DD)
+    function isValidOptionalDateKey(value) {
+      return value is string &&
+             value.size() <= 20 &&
+             (value == '' || value.matches('^\\d{4}-\\d{2}-\\d{2}$'));
+    }
+
+    // Validate emoji string (1..16 chars, disallowing HTML angle brackets/quotes/backticks)
+    function isValidEmoji(value) {
+      return value is string &&
+             value.size() >= 1 &&
+             value.size() <= 16 &&
+             !value.matches('^[\\s\\S]*[<>"\'`][\\s\\S]*$');
     }
 
     // Ensure immutable fields have not changed on update
@@ -89,37 +121,45 @@ service cloud.firestore {
     // Domain Validators
     // ===============================================================
 
-    function isValidTransaction(data) {
+    function isValidTransaction(data, txId) {
       let allowedFields = ['id', 'type', 'amount', 'category', 'memo', 'timestamp'];
-      return hasOnlyAllowedFields(allowedFields) &&
-             hasRequiredFields(allowedFields) &&
-             validStringLength('id', 1, 64) &&
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, allowedFields) &&
+             validStringLength(data, 'id', 1, 64) &&
+             data.id == txId &&
+             isSafeIdentifier(data.id) &&
              data.type is string && data.type in ['expense', 'income'] &&
              data.amount is number && data.amount > 0 && data.amount <= 1000000000 &&
-             validStringLength('category', 1, 64) &&
-             validStringLength('memo', 0, 200) &&
-             validStringLength('timestamp', 1, 64);
+             validStringLength(data, 'category', 1, 64) &&
+             isSafeIdentifier(data.category) &&
+             validStringLength(data, 'memo', 0, 200) &&
+             validStringLength(data, 'timestamp', 1, 64) &&
+             isValidIsoTimestamp(data.timestamp);
     }
 
-    function isValidCategory(data) {
+    function isValidCategory(data, catId) {
       let allowedFields = ['id', 'name', 'emoji'];
-      return hasOnlyAllowedFields(allowedFields) &&
-             hasRequiredFields(allowedFields) &&
-             validStringLength('id', 1, 64) &&
-             validStringLength('name', 1, 40) &&
-             validStringLength('emoji', 1, 16);
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, allowedFields) &&
+             validStringLength(data, 'id', 1, 64) &&
+             data.id == catId &&
+             isSafeIdentifier(data.id) &&
+             validStringLength(data, 'name', 1, 40) &&
+             validStringLength(data, 'emoji', 1, 16) &&
+             isValidEmoji(data.emoji);
     }
 
     function isValidPreferences(data) {
       let allowedFields = ['reminderEnabled', 'hour', 'minute', 'ampm', 'note', 'lastFiredDate'];
-      return hasOnlyAllowedFields(allowedFields) &&
-             hasRequiredFields(allowedFields) &&
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, allowedFields) &&
              data.reminderEnabled is bool &&
              data.hour is int && data.hour >= 1 && data.hour <= 12 &&
              data.minute is int && data.minute >= 0 && data.minute <= 59 &&
              data.ampm is string && data.ampm in ['AM', 'PM'] &&
-             validStringLength('note', 0, 120) &&
-             validStringLength('lastFiredDate', 0, 20);
+             validStringLength(data, 'note', 0, 120) &&
+             validStringLength(data, 'lastFiredDate', 0, 20) &&
+             isValidOptionalDateKey(data.lastFiredDate);
     }
 
     // ===============================================================
@@ -128,18 +168,18 @@ service cloud.firestore {
 
     match /users/{uid}/transactions/{txId} {
       allow read: if isOwner(uid);
-      allow create: if isOwner(uid) && isValidTransaction(request.resource.data);
+      allow create: if isOwner(uid) && isValidTransaction(request.resource.data, txId);
       allow update: if isOwner(uid) &&
-                       isValidTransaction(request.resource.data) &&
+                       isValidTransaction(request.resource.data, txId) &&
                        areImmutableFieldsUnchanged(['id']);
       allow delete: if isOwner(uid);
     }
 
     match /users/{uid}/categories/{catId} {
       allow read: if isOwner(uid);
-      allow create: if isOwner(uid) && isValidCategory(request.resource.data);
+      allow create: if isOwner(uid) && isValidCategory(request.resource.data, catId);
       allow update: if isOwner(uid) &&
-                       isValidCategory(request.resource.data) &&
+                       isValidCategory(request.resource.data, catId) &&
                        areImmutableFieldsUnchanged(['id']);
       allow delete: if isOwner(uid);
     }

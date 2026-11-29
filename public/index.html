@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html class="h-full" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    name="viewport" />
+  <title>Kinetix</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./tailwind-config.js"></script>
+  <style>
+    @layer base {
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        overscroll-behavior-y: none;
+      }
+
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+
+      main> :first-child {
+        margin-top: 0 !important;
+      }
+
+      main> :last-child {
+        margin-bottom: 0 !important;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Screen transitions */
+    .screen {
+      display: none;
+      will-change: opacity, transform;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .screen.active.enter-right {
+      animation: screenEnterRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .screen.active.enter-left {
+      animation: screenEnterLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .screen.active.enter-up {
+      animation: screenEnterUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes screenEnterRight {
+      from {
+        opacity: 0;
+        transform: translate3d(22px, 0, 0) scale(0.992);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes screenEnterLeft {
+      from {
+        opacity: 0;
+        transform: translate3d(-22px, 0, 0) scale(0.992);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes screenEnterUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.992);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .screen.active.enter-right,
+      .screen.active.enter-left,
+      .screen.active.enter-up {
+        animation: none;
+      }
+    }
+
+    /* Smooth accordion drawer for Analytics category breakdown */
+    .an-cat-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, margin-top 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      margin-top: 0;
+    }
+
+    .an-cat-card.open .an-cat-drawer {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 12px;
+    }
+
+    .an-cat-drawer-inner {
+      overflow: hidden;
+    }
+
+    .an-cat-chevron {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .an-cat-card.open .an-cat-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Smooth modal & expandable panel transitions */
+    @keyframes modalBackdropIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes modalCardIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes panelSlideIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, -8px, 0) scale(0.985);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .kinetix-modal-backdrop:not(.hidden) {
+      animation: modalBackdropIn 0.2s ease both;
+    }
+
+    .kinetix-modal-backdrop:not(.hidden) .kinetix-modal-card {
+      animation: modalCardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .kinetix-panel-slide:not(.hidden) {
+      animation: panelSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Nav active states & transitions */
+    .nav-link {
+      position: relative;
+      z-index: 2;
+      transition: color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-link .material-symbols-outlined {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), font-variation-settings 0.25s ease;
+    }
+
+    .nav-link.active-nav {
+      color: #8d4b00;
+      font-weight: 700;
+    }
+
+    .nav-link.active-nav .material-symbols-outlined {
+      transform: translateY(-1px) scale(1.08);
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .nav-link:not(.active-nav) {
+      color: #554336;
+    }
+
+    /* iOS Liquid Glass outer dock */
+    .ios-glass-dock {
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 252, 248, 0.72) 0%, rgba(248, 243, 238, 0.56) 100%);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        0 14px 36px -8px rgba(28, 27, 25, 0.18),
+        0 4px 12px -2px rgba(141, 75, 0, 0.08),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+        inset 0 -1px 1px rgba(28, 27, 25, 0.04);
+    }
+
+    /* Extra mini glass pill for selected option */
+    #nav-indicator {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 54px;
+      border-radius: 9999px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 244, 232, 0.72) 55%, rgba(255, 224, 198, 0.58) 100%);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 4px 14px rgba(141, 75, 0, 0.16),
+        0 1px 3px rgba(28, 27, 25, 0.08),
+        inset 0 1.5px 2px rgba(255, 255, 255, 1),
+        inset 0 -1.5px 3px rgba(177, 95, 0, 0.10);
+      transform: translate3d(0, -50%, 0);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    #nav-indicator::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 10%;
+      right: 10%;
+      height: 44%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    /* Plus button (flush, matches other nav icons) */
+    .nav-fab {
+      position: relative;
+      top: 0;
+    }
+
+    .nav-fab.active-nav {
+      color: #8d4b00;
+    }
+  </style>
+</head>
+
+<body
+  class="min-h-full bg-surface text-on-surface font-body-md text-body-md flex flex-col antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+
+  <!-- ═══════════════════════════════════════════════════════════
+       GLOBAL HEADER
+  ════════════════════════════════════════════════════════════ -->
+  <header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(28,27,25,0.03)]">
+    <div class="h-16 px-gutter-sm flex items-center justify-between">
+      <div class="flex flex-col justify-center min-w-0 pr-space-sm">
+        <div class="flex items-center gap-space-xs">
+          <span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">Kinetix</span>
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-primary mt-1"></span>
+        </div>
+        <span id="header-subtitle"
+          class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant truncate">Sign In</span>
+      </div>
+      <div id="header-actions" class="hidden items-center gap-space-xs shrink-0 relative">
+        <button id="header-notif-btn" aria-label="Notification & Reminder Settings"
+          class="relative w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors"
+          type="button">
+          <span class="material-symbols-outlined text-[22px]">notifications</span>
+          <span id="header-notif-dot"
+            class="hidden absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary ring-2 ring-surface"></span>
+        </button>
+        <button id="account-btn" aria-label="Account Menu"
+          class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-sm hover:bg-primary-container transition-colors"
+          type="button">
+          <span id="account-initials" class="font-label-md text-label-md font-bold">U</span>
+        </button>
+        <!-- Account Popover -->
+        <div id="account-menu"
+          class="hidden absolute right-0 top-12 w-60 bg-surface-container-lowest rounded-xl shadow-[0_10px_30px_rgba(28,27,25,0.12)] p-3 z-50 border border-outline-variant/40">
+          <div class="pb-2 mb-2 border-b border-surface-container-high">
+            <p id="account-name" class="font-title-md text-title-md text-on-surface truncate">Guest User</p>
+            <p id="account-email" class="font-body-sm text-body-sm text-on-surface-variant truncate">Local session</p>
+          </div>
+          <button id="open-settings-btn"
+            class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-left font-body-sm text-body-sm text-on-surface hover:bg-surface-container-low transition-colors"
+            type="button">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant">settings</span>
+            <span>Settings &amp; Reminders</span>
+          </button>
+          <button id="signout-btn"
+            class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-left font-body-sm text-body-sm text-error hover:bg-error-container/40 transition-colors mt-0.5"
+            type="button">
+            <span class="material-symbols-outlined text-[18px]">logout</span>
+            <span id="signout-label">Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       SCREENS WRAPPER
+  ════════════════════════════════════════════════════════════ -->
+  <main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface">
+
+    <!-- ─── SCREEN: AUTH (SIGN IN / SIGN UP) ─────────────────── -->
+    <div id="screen-auth" class="screen active flex-col w-full">
+      <div class="flex flex-col w-full max-w-md mx-auto px-gutter-sm pt-6 pb-8 space-y-space-md">
+        <div class="text-center space-y-1.5">
+          <span
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed/60 text-on-primary-fixed font-label-md text-label-md uppercase tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+            Firebase Secured Ledger
+          </span>
+          <h1 id="auth-heading"
+            class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface tracking-tight pt-1">Welcome to
+            Kinetix</h1>
+          <p id="auth-subheading" class="font-body-sm text-body-sm text-on-surface-variant">Sign in to access your
+            Indian Rupee (₹) private ledger.</p>
+        </div>
+
+        <div
+          class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_24px_-4px_rgba(28,27,25,0.06),0_1px_3px_0_rgba(141,75,0,0.04)] space-y-space-md">
+          <!-- Mode Switcher -->
+          <div class="bg-surface-container-high p-1 rounded-xl flex items-center">
+            <button id="auth-tab-signin"
+              class="flex-1 py-2 rounded-lg font-title-md text-title-md bg-primary text-on-primary shadow-sm transition-all"
+              type="button">Sign In</button>
+            <button id="auth-tab-signup"
+              class="flex-1 py-2 rounded-lg font-title-md text-title-md text-on-surface-variant hover:text-on-surface transition-all"
+              type="button">Sign Up</button>
+          </div>
+
+          <!-- Status / Error Banner -->
+          <div id="auth-message" class="hidden rounded-lg px-3 py-2 text-body-sm font-body-sm"></div>
+
+          <!-- Email Verification Pending Card -->
+          <div id="verify-email-banner" class="hidden rounded-xl bg-primary-fixed/45 border border-primary/25 p-3.5 space-y-2.5">
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-primary mt-0.5 shrink-0">mark_email_unread</span>
+              <div class="min-w-0 flex-1">
+                <p class="font-title-md text-title-md text-on-surface leading-snug">Verify your email address</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  We sent a verification link to <strong id="verify-email-address" class="text-on-surface break-all"></strong>. Click the link in your Inbox (or Spam/Promotions) to activate your ledger.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5 pt-0.5">
+              <button id="verify-check-btn" class="w-full py-2 px-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors" type="button">
+                I've Verified — Continue
+              </button>
+              <div class="flex items-center gap-2">
+                <button id="verify-resend-btn" class="flex-1 py-1.5 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md border border-outline-variant/40 transition-colors" type="button">
+                  Resend Email
+                </button>
+                <button id="verify-cancel-btn" class="flex-1 py-1.5 px-3 rounded-lg bg-surface-container-lowest hover:bg-error-container text-on-surface-variant hover:text-error font-label-md text-label-md border border-outline-variant/40 transition-colors" type="button">
+                  Use Different Email
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Config Notice (shown only when placeholder Firebase keys are detected) -->
+          <div id="firebase-config-notice"
+            class="hidden rounded-lg bg-primary-fixed/40 p-3 text-body-sm font-body-sm text-on-primary-fixed space-y-1">
+            <p class="font-semibold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-primary">info</span>
+              Firebase Config Needed
+            </p>
+            <p class="text-[12px] text-on-surface-variant">Paste your Firebase <code
+                class="bg-surface-container px-1 rounded">firebaseConfig</code> in <code
+                class="bg-surface-container px-1 rounded">app.js</code> to enable live cloud Sign Up / Sign In, or
+              use Guest Mode below.</p>
+          </div>
+
+          <!-- Form -->
+          <form id="auth-form" class="space-y-3">
+            <div id="auth-name-wrap" class="hidden flex-col space-y-1">
+              <label class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant"
+                for="auth-name">Full Name</label>
+              <div class="flex items-center bg-surface-container-low rounded-lg px-3 py-2.5 shadow-inner">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant mr-2">person</span>
+                <input id="auth-name" autocomplete="name" maxlength="80"
+                  class="bg-transparent border-0 outline-none w-full font-body-md text-body-md text-on-surface placeholder:text-outline"
+                  placeholder="e.g. Aarav Sharma" type="text" />
+              </div>
+            </div>
+
+            <div class="flex flex-col space-y-1">
+              <label class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant"
+                for="auth-email">Email Address</label>
+              <div class="flex items-center bg-surface-container-low rounded-lg px-3 py-2.5 shadow-inner">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant mr-2">mail</span>
+                <input id="auth-email" autocomplete="email" maxlength="254"
+                  class="bg-transparent border-0 outline-none w-full font-body-md text-body-md text-on-surface placeholder:text-outline"
+                  placeholder="you@example.com" required type="email" />
+              </div>
+            </div>
+
+            <div class="flex flex-col space-y-1">
+              <div class="flex items-center justify-between">
+                <label class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant"
+                  for="auth-password">Password</label>
+                <button id="auth-forgot-btn" class="font-label-md text-label-md text-primary hover:underline"
+                  type="button">Forgot password?</button>
+              </div>
+              <div class="flex items-center bg-surface-container-low rounded-lg px-3 py-2.5 shadow-inner">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant mr-2">lock</span>
+                <input id="auth-password" autocomplete="current-password"
+                  class="bg-transparent border-0 outline-none w-full font-body-md text-body-md text-on-surface placeholder:text-outline"
+                  placeholder="Enter your password" required minlength="6" maxlength="128" type="password" />
+                <button id="toggle-password-btn" aria-label="Toggle password visibility"
+                  class="text-on-surface-variant hover:text-on-surface ml-2" type="button">
+                  <span class="material-symbols-outlined text-[18px]">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <button id="auth-submit-btn"
+              class="w-full py-3 rounded-xl bg-gradient-to-r from-secondary-container via-primary-container to-primary text-on-primary font-title-md text-title-md shadow-[0_8px_20px_-4px_rgba(141,75,0,0.3)] hover:opacity-95 active:scale-[0.99] transition-all mt-2"
+              type="submit">
+              Sign In
+            </button>
+          </form>
+
+          <div class="flex items-center gap-3">
+            <span class="h-px flex-1 bg-surface-container-high"></span>
+            <span class="font-label-md text-label-md uppercase text-on-surface-variant">or</span>
+            <span class="h-px flex-1 bg-surface-container-high"></span>
+          </div>
+
+          <button id="google-signin-btn"
+            class="w-full py-2.5 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-title-md flex items-center justify-center gap-2.5 transition-colors border border-outline-variant/40"
+            type="button">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+              <path fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+              <path fill="#FBBC05"
+                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+              <path fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <button id="guest-signin-btn"
+            class="w-full py-2 px-4 rounded-xl text-on-surface-variant hover:text-on-surface font-label-md text-label-md uppercase tracking-wider transition-colors"
+            type="button">
+            Continue without account
+          </button>
+        </div>
+      </div>
+
+      <!-- Guest Confirmation Popup -->
+      <div id="guest-confirm-modal"
+        class="kinetix-modal-backdrop hidden fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          class="kinetix-modal-card w-full max-w-sm bg-surface-container-lowest rounded-2xl p-space-md shadow-[0_20px_50px_rgba(28,27,25,0.22)] border border-outline-variant/40 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+              <span class="material-symbols-outlined text-[22px]">person_off</span>
+            </div>
+            <div>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface leading-snug">Continue without account?</h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-relaxed">
+                Your transactions and categories will only be saved on this device and won't sync between PC and mobile.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button id="guest-modal-cancel"
+              class="flex-1 py-2.5 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-title-md transition-colors border border-outline-variant/40"
+              type="button">
+              Sign In
+            </button>
+            <button id="guest-modal-confirm"
+              class="flex-1 py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-md text-title-md shadow-sm transition-colors"
+              type="button">
+              Continue
+            </button>
+          </div>
+        </div>
+      </div>
+    </div><!-- /screen-auth -->
+
+    <!-- ─── SCREEN: OVERVIEW ──────────────────────────────────── -->
+    <div id="screen-overview" class="screen flex-col w-full">
+      <div class="flex flex-col w-full px-gutter-sm space-y-space-md pb-6">
+
+        <!-- Header Greeting -->
+        <div class="flex items-center justify-between pt-2">
+          <div class="flex flex-col min-w-0 pr-space-xs">
+            <h1 id="overview-greeting" class="font-headline-md text-headline-md text-on-surface tracking-tight">Welcome
+            </h1>
+            <p id="overview-subtitle" class="font-body-sm text-body-sm text-on-surface-variant font-medium">Your Indian
+              Rupee (₹) ledger is ready</p>
+          </div>
+          <button aria-label="View Analytics"
+            class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary shadow-sm hover:bg-surface-container-high transition-transform active:scale-95 shrink-0"
+            type="button" data-nav="analytics">
+            <span class="material-symbols-outlined text-[20px]">query_stats</span>
+          </button>
+        </div>
+
+        <!-- Net Balance Hero Card -->
+        <div
+          class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_24px_-4px_rgba(28,27,25,0.06),0_1px_3px_0_rgba(141,75,0,0.04)] relative overflow-hidden">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 relative z-10">
+            <!-- Left Balance Summary -->
+            <div class="shrink-0 md:pb-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span
+                    class="font-label-md text-label-md uppercase text-on-surface-variant font-bold tracking-wider">Total
+                    Net Balance</span>
+                  <div class="flex items-baseline gap-space-xs mt-1">
+                    <span id="ov-net-balance"
+                      class="font-display-lg-mobile text-display-lg-mobile text-on-surface tracking-tight font-headline-lg-mobile">₹0<span
+                        class="text-headline-sm font-headline-sm text-on-surface-variant">.00</span></span>
+                  </div>
+                </div>
+                <span id="ov-net-badge"
+                  class="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md font-semibold">
+                  <span class="material-symbols-outlined text-[14px]">trending_flat</span>
+                  0.0%
+                </span>
+              </div>
+              <!-- Micro-Ledger Details -->
+              <div class="flex items-center gap-4 mt-2.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  <span class="font-body-sm text-body-sm text-on-surface-variant">Liquid Vault (INR)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+                  <span id="ov-tx-count-label" class="font-body-sm text-body-sm text-on-surface-variant">0
+                    transactions</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Desktop Badge + Smooth Wave Area Chart -->
+            <div class="flex-1 min-w-0 flex flex-col items-end">
+              <span id="ov-net-badge-desktop"
+                class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md font-semibold mb-1">
+                <span class="material-symbols-outlined text-[14px]">trending_flat</span>
+                0.0%
+              </span>
+              <div id="ov-spark-wrap" class="relative w-full select-none cursor-crosshair">
+                <div id="ov-spark-tooltip"
+                  class="hidden pointer-events-none absolute -top-1 left-0 z-20 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface text-[11px] font-label-md px-2.5 py-1 rounded-lg shadow-md whitespace-nowrap">
+                </div>
+                <svg class="w-full h-24 overflow-visible" fill="none" preserveAspectRatio="none" viewBox="0 0 420 82">
+                  <defs>
+                    <linearGradient id="balanceStroke" x1="0%" x2="100%" y1="0%" y2="0%">
+                      <stop offset="0%" stop-color="#5c2800"></stop>
+                      <stop offset="55%" stop-color="#a85506"></stop>
+                      <stop offset="100%" stop-color="#e28426"></stop>
+                    </linearGradient>
+                    <linearGradient id="balanceGlow" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stop-color="#e28426" stop-opacity="0.34"></stop>
+                      <stop offset="55%" stop-color="#f3b67a" stop-opacity="0.14"></stop>
+                      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop>
+                    </linearGradient>
+                    <filter height="140%" id="amberDrop" width="120%" x="-10%" y="-20%">
+                      <feDropShadow dx="0" dy="3" flood-color="#b15f00" flood-opacity="0.2" stdDeviation="2.5">
+                      </feDropShadow>
+                    </filter>
+                  </defs>
+                  <!-- Subtle horizontal gridlines -->
+                  <line x1="0" x2="420" y1="14" y2="14" stroke="#f0eae4" stroke-width="1"></line>
+                  <line x1="0" x2="420" y1="34" y2="34" stroke="#f0eae4" stroke-width="1"></line>
+                  <line x1="0" x2="420" y1="54" y2="54" stroke="#f0eae4" stroke-width="1"></line>
+                  <line x1="0" x2="420" y1="74" y2="74" stroke="#f0eae4" stroke-width="1"></line>
+
+                  <path id="ov-spark-area" d="M0,66 L420,66 L420,74 L0,74 Z" fill="url(#balanceGlow)"></path>
+                  <path id="ov-spark-line" d="M0,66 L420,66" filter="url(#amberDrop)" stroke="url(#balanceStroke)"
+                    stroke-linecap="round" stroke-linejoin="round" stroke-width="2.75"></path>
+
+                  <line id="ov-spark-crosshair" class="hidden" x1="0" x2="0" y1="10" y2="74" stroke="#a85506"
+                    stroke-dasharray="2 2" stroke-opacity="0.4" stroke-width="1.2"></line>
+                  <circle id="ov-spark-hover-dot" class="hidden" cx="0" cy="66" fill="#ffffff" r="4" stroke="#b15f00"
+                    stroke-width="2.2"></circle>
+
+                  <!-- Glowing endpoint -->
+                  <circle id="ov-spark-halo-outer" cx="420" cy="66" fill="#e28426" fill-opacity="0.16" r="10"></circle>
+                  <circle id="ov-spark-halo" cx="420" cy="66" fill="#e28426" fill-opacity="0.32" r="6"></circle>
+                  <circle id="ov-spark-dot" cx="420" cy="66" fill="#d97218" r="3.5"></circle>
+                </svg>
+                <div id="ov-spark-labels"
+                  class="flex items-center justify-between px-1 pt-1 text-[10px] font-label-md text-on-surface-variant/75">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual Cashflow Cards -->
+        <div class="grid grid-cols-2 gap-space-sm">
+          <div
+            class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_2px_12px_-2px_rgba(28,27,25,0.04)] flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-label-md text-label-md uppercase text-on-surface-variant font-bold">Total In</span>
+              <div
+                class="w-6 h-6 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed-variant">
+                <span class="material-symbols-outlined text-[16px]">arrow_downward</span>
+              </div>
+            </div>
+            <div class="mt-3">
+              <span id="ov-total-in"
+                class="font-headline-sm text-headline-sm text-on-surface block tracking-tight">₹0.00</span>
+              <div class="flex items-center gap-1 mt-1">
+                <span id="ov-in-sub" class="font-body-sm text-body-sm text-on-surface-variant">0 inflows</span>
+              </div>
+            </div>
+          </div>
+          <div
+            class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_2px_12px_-2px_rgba(28,27,25,0.04)] flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-label-md text-label-md uppercase text-on-surface-variant font-bold">Total Out</span>
+              <div
+                class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface">
+                <span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+              </div>
+            </div>
+            <div class="mt-3">
+              <span id="ov-total-out"
+                class="font-headline-sm text-headline-sm text-on-surface block tracking-tight">₹0.00</span>
+              <div class="flex items-center gap-1 mt-1">
+                <span id="ov-out-sub" class="font-label-md text-label-md font-medium text-on-surface-variant">0% of
+                  income</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spending Benchmark Card -->
+        <div
+          class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_3px_16px_-3px_rgba(28,27,25,0.05)] space-y-space-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-primary-container ring-4 ring-primary-fixed"></span>
+              <span class="font-title-md text-title-md text-on-surface">Spending Benchmark</span>
+            </div>
+            <span id="ov-bench-status"
+              class="px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-label-md font-label-md font-bold uppercase tracking-wide">No
+              Data</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <span class="font-body-sm text-body-sm text-on-surface-variant block">Average Spend</span>
+              <span id="ov-avg-spend"
+                class="font-title-lg text-title-lg text-on-surface font-headline-sm mt-0.5 block">₹0.00</span>
+            </div>
+            <div>
+              <span class="font-body-sm text-body-sm text-on-surface-variant block">Daily Burn</span>
+              <span id="ov-daily-burn"
+                class="font-title-lg text-title-lg text-primary font-headline-sm mt-0.5 block">₹0.00<span
+                  class="text-body-sm text-on-surface-variant font-body-sm font-normal"> / day</span></span>
+            </div>
+          </div>
+          <div class="bg-surface-container-low rounded-lg p-space-sm flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-primary">verified</span>
+              <span id="ov-ceiling" class="font-body-sm text-body-sm text-on-surface font-medium">Ceiling:
+                ₹0.00/day</span>
+            </div>
+            <span id="ov-buffer" class="font-label-md text-label-md font-semibold text-on-surface-variant">₹0.00
+              buffer</span>
+          </div>
+          <div class="space-y-1.5 pt-0.5">
+            <div class="flex justify-between items-center text-body-sm font-body-sm">
+              <span class="text-on-surface-variant">Projected Month-end: <strong id="ov-projected"
+                  class="text-on-surface font-semibold">₹0.00</strong></span>
+              <span id="ov-proj-pct" class="font-label-md text-label-md text-primary font-bold">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+              <div id="ov-proj-bar" class="h-full rounded-full bg-primary transition-all duration-500"
+                style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Action Strip -->
+        <div class="flex items-center gap-2 overflow-x-auto py-1">
+          <button
+            class="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-label-lg text-label-lg font-medium hover:bg-surface-container-high active:scale-95 transition-all shrink-0"
+            type="button" data-nav="add" data-tab="expense">
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            <span>Spend</span>
+          </button>
+          <button
+            class="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-label-lg text-label-lg font-medium hover:bg-surface-container-high active:scale-95 transition-all shrink-0"
+            type="button" data-nav="add" data-tab="income">
+            <span class="material-symbols-outlined text-[18px] text-primary">south_west</span>
+            <span>Income</span>
+          </button>
+          <button
+            class="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-label-lg text-label-lg font-medium hover:bg-surface-container-high active:scale-95 transition-all shrink-0"
+            type="button" data-nav="analytics">
+            <span class="material-symbols-outlined text-[18px]">pie_chart</span>
+            <span>Budget</span>
+          </button>
+          <button id="export-ledger-btn" aria-label="Share or Export Ledger" title="Share / Export"
+            class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high active:scale-95 transition-all shrink-0"
+            type="button">
+            <span class="material-symbols-outlined text-[18px]">ios_share</span>
+          </button>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="space-y-space-sm pt-1">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title-lg text-title-lg text-on-surface tracking-tight">Recent Activity</h2>
+            <button class="font-label-md text-label-md text-primary font-bold flex items-center gap-0.5"
+              type="button" data-nav="analytics">
+              See all <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+            </button>
+          </div>
+          <div id="recent-activity-list"
+            class="bg-surface-container-lowest rounded-xl shadow-[0_2px_12px_-2px_rgba(28,27,25,0.04)] overflow-hidden">
+            <div class="p-6 text-center space-y-2">
+              <div
+                class="w-11 h-11 rounded-full bg-surface-container mx-auto flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[22px]">receipt_long</span>
+              </div>
+              <p class="font-title-md text-title-md text-on-surface">No transactions yet</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Tap + below to record your first ₹ expense or
+                income.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ledger seal -->
+        <div class="flex flex-col items-center justify-center py-4 opacity-75">
+          <div class="flex items-center gap-2">
+            <span class="h-px w-10 bg-outline-variant"></span>
+            <span class="font-headline-sm text-headline-sm text-primary tracking-widest text-[16px]">§</span>
+            <span class="h-px w-10 bg-outline-variant"></span>
+          </div>
+          <span class="font-label-md text-label-md text-on-surface-variant mt-1 uppercase tracking-wider">Audit Verified
+            • INR Private Ledger</span>
+        </div>
+      </div>
+    </div><!-- /screen-overview -->
+
+    <!-- ─── SCREEN: ADD TRANSACTION ───────────────────────────── -->
+    <div id="screen-add" class="screen flex-col w-full">
+      <div class="flex flex-col w-full px-gutter-sm space-y-space-md pb-6">
+
+        <!-- Utility Bar -->
+        <div class="flex items-center justify-between pt-space-xs">
+          <div class="flex items-center gap-space-xs bg-surface-container-low px-2.5 py-1 rounded-full shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+            <span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Ledger
+              Auto-Sync</span>
+          </div>
+          <div
+            class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md uppercase tracking-wider bg-surface-container-lowest px-2.5 py-1 rounded-full shadow-sm">
+            <span class="material-symbols-outlined text-[14px] text-primary"
+              style="font-variation-settings: 'FILL' 1;">verified_user</span>
+            Encrypted Tier-1
+          </div>
+        </div>
+
+        <!-- Expense / Income Toggle -->
+        <div class="bg-surface-container-high p-1 rounded-xl flex items-center justify-between shadow-inner">
+          <button id="tab-expense"
+            class="flex-1 py-2 rounded-lg font-title-md text-title-md text-on-primary bg-primary shadow-sm flex items-center justify-center gap-1.5 transition-all"
+            type="button">
+            <span class="material-symbols-outlined text-[18px]">arrow_outward</span>
+            Expense
+          </button>
+          <button id="tab-income"
+            class="flex-1 py-2 rounded-lg font-title-md text-title-md text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 transition-all"
+            type="button">
+            <span class="material-symbols-outlined text-[18px]">south_west</span>
+            Income
+          </button>
+        </div>
+
+        <!-- Amount Input -->
+        <div
+          class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col items-center justify-center relative overflow-hidden">
+          <div
+            class="absolute -right-10 -top-10 w-36 h-36 bg-primary-fixed/25 rounded-full blur-2xl pointer-events-none">
+          </div>
+          <div
+            class="absolute -left-10 -bottom-10 w-32 h-32 bg-secondary-fixed/30 rounded-full blur-2xl pointer-events-none">
+          </div>
+          <div class="flex items-center gap-1.5 mb-1">
+            <span class="font-label-md text-label-md uppercase tracking-widest text-on-surface-variant">Amount
+              Captured</span>
+            <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+            <span class="font-label-md text-label-md text-primary font-semibold">INR</span>
+          </div>
+          <div class="flex items-baseline justify-center my-1">
+            <span class="font-display-lg-mobile text-display-lg-mobile text-on-surface-variant font-light pr-1">₹</span>
+            <input id="amount-input"
+              class="font-number-metric-lg text-number-metric-lg text-on-surface tracking-tight bg-transparent border-0 outline-none text-center w-44"
+              inputmode="decimal" min="0" max="1000000000" placeholder="0.00" step="0.01" type="number" value="0.00" />
+          </div>
+          <div class="flex items-center gap-1.5 bg-surface-container-low px-3 py-1 rounded-full shadow-sm mt-1">
+            <span class="material-symbols-outlined text-[15px] text-primary">currency_rupee</span>
+            <span id="add-delta-text" class="font-label-md text-label-md text-on-surface-variant">
+              Enter amount in Indian Rupees (₹)
+            </span>
+          </div>
+          <!-- Increment Chips -->
+          <div class="grid grid-cols-5 gap-1.5 w-full mt-space-md pt-space-sm">
+            <button
+              class="amount-btn py-1.5 px-1 bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-title-md rounded-lg text-center shadow-sm transition-all active:scale-95"
+              data-add="100" type="button">+₹100</button>
+            <button
+              class="amount-btn py-1.5 px-1 bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-title-md rounded-lg text-center shadow-sm transition-all active:scale-95"
+              data-add="500" type="button">+₹500</button>
+            <button
+              class="amount-btn py-1.5 px-1 bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-title-md rounded-lg text-center shadow-sm transition-all active:scale-95"
+              data-add="1000" type="button">+₹1K</button>
+            <button
+              class="amount-btn py-1.5 px-1 bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-title-md rounded-lg text-center shadow-sm transition-all active:scale-95"
+              data-add="5000" type="button">+₹5K</button>
+            <button id="clear-amt-btn"
+              class="py-1.5 px-1 bg-primary-fixed text-on-primary-fixed font-title-md text-title-md rounded-lg text-center shadow-sm transition-all active:scale-95"
+              type="button">Clear</button>
+          </div>
+        </div>
+
+        <!-- Category Selection -->
+        <div class="flex flex-col space-y-space-sm">
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              <h2 class="font-headline-sm text-headline-sm text-on-surface">Select Category</h2>
+              <span id="cat-count-badge"
+                class="font-label-md text-label-md uppercase tracking-wider bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-full">8
+                Presets</span>
+            </div>
+            <button id="toggle-custom-cat-btn"
+              class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-fixed/60 hover:bg-primary-fixed text-on-primary-fixed font-label-md text-label-md font-semibold shadow-sm transition-colors"
+              type="button">
+              <span>+ New</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-4 gap-2" id="category-grid"></div>
+
+          <!-- Inline Custom Category Creator -->
+          <div id="custom-cat-form"
+            class="hidden bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-3 border border-outline-variant/40">
+            <div class="flex items-center justify-between">
+              <span class="font-title-md text-title-md text-on-surface">New Custom Category</span>
+              <button id="close-custom-cat-btn" aria-label="Close"
+                class="w-7 h-7 rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface flex items-center justify-center text-sm font-bold"
+                type="button">✕</button>
+            </div>
+            <!-- Quick Emoji Picker -->
+            <div class="space-y-1.5">
+              <span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant block">Pick an
+                Emoji</span>
+              <div class="flex flex-wrap gap-1.5" id="emoji-quick-picks">
+                <button
+                  class="emoji-pick w-9 h-9 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-lg flex items-center justify-center transition-colors"
+                  type="button">☕</button>
+                <button
+                  class="emoji-pick w-9 h-9 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-lg flex items-center justify-center transition-colors"
+                  type="button">✈️</button>
+                <button
+                  class="emoji-pick w-9 h-9 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-lg flex items-center justify-center transition-colors"
+                  type="button">🎮</button>
+                <button
+                  class="emoji-pick w-9 h-9 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-lg flex items-center justify-center transition-colors"
+                  type="button">📚</button>
+                <button
+                  class="emoji-pick w-9 h-9 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-lg flex items-center justify-center transition-colors"
+                  type="button">🎁</button>
+                <button
+                  class="emoji-pick w-9 h-9 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-lg flex items-center justify-center transition-colors"
+                  type="button">💡</button>
+                <button
+                  class="emoji-pick w-9 h-9 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-lg flex items-center justify-center transition-colors"
+                  type="button">📱</button>
+                <button
+                  class="emoji-pick w-9 h-9 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-lg flex items-center justify-center transition-colors"
+                  type="button">🏋️</button>
+                <button
+                  class="emoji-pick w-9 h-9 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-lg flex items-center justify-center transition-colors"
+                  type="button">🐾</button>
+                <button
+                  class="emoji-pick w-9 h-9 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-lg flex items-center justify-center transition-colors"
+                  type="button">💼</button>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <input id="custom-cat-emoji"
+                class="w-14 text-center text-xl bg-surface-container-low rounded-lg py-2 border-0 outline-none shadow-inner"
+                maxlength="16" placeholder="😀" type="text" value="☕" />
+              <input id="custom-cat-name"
+                class="flex-1 bg-surface-container-low rounded-lg px-3 py-2 border-0 outline-none font-body-md text-body-md text-on-surface placeholder:text-outline shadow-inner"
+                maxlength="40" placeholder="Category name (e.g. Chai, Gym)" type="text" />
+            </div>
+            <button id="save-custom-cat-btn"
+              class="w-full py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-title-md hover:bg-primary-container active:scale-[0.99] transition-all"
+              type="button">
+              Add Category
+            </button>
+          </div>
+        </div>
+
+        <!-- Transaction Details -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3 min-w-0">
+              <div
+                class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center shrink-0 text-primary">
+                <span class="material-symbols-outlined text-[22px]">account_balance</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Source
+                  Account</span>
+                <div class="flex items-center gap-1.5 truncate">
+                  <span class="font-title-md text-title-md text-on-surface">Primary INR Wallet</span>
+                  <span class="font-body-sm text-body-sm text-on-surface-variant">UPI / Bank</span>
+                </div>
+                <span id="add-available-balance" class="font-body-sm text-body-sm text-primary font-semibold">₹0.00
+                  Available</span>
+              </div>
+            </div>
+          </div>
+          <div class="h-[1px] bg-surface-container w-full"></div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div
+                class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center shrink-0 text-primary">
+                <span class="material-symbols-outlined text-[22px]">calendar_today</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <label for="add-date-input"
+                  class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Transaction
+                  Date</label>
+                <span id="add-timestamp" class="font-title-md text-title-md text-on-surface truncate">Today</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <input id="add-date-input" type="date"
+                class="px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md border border-outline-variant/40 focus:outline-none focus:ring-2 focus:ring-primary/40" />
+              <button id="add-date-today-btn" type="button"
+                class="px-2.5 py-1.5 rounded-lg bg-primary-fixed/60 text-on-primary-fixed font-label-md text-label-md hover:bg-primary-fixed transition-colors">Today</button>
+            </div>
+          </div>
+          <div class="h-[1px] bg-surface-container w-full"></div>
+          <div class="flex flex-col space-y-1">
+            <label class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant"
+              for="transaction-memo">Description &amp; Note</label>
+            <div class="flex items-center bg-surface-container-low rounded-lg px-3 py-2 shadow-inner">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant mr-2">edit_note</span>
+              <input
+                class="bg-transparent border-0 outline-none w-full font-body-md text-body-md text-on-surface placeholder:text-outline"
+                id="transaction-memo" maxlength="200" placeholder="Add descriptive memo..." type="text" value="" />
+            </div>
+          </div>
+          <div class="h-[1px] bg-surface-container w-full"></div>
+          <!-- Toggles -->
+          <div class="space-y-space-sm pt-1">
+            <div class="flex items-center justify-between">
+              <div class="flex flex-col pr-space-sm">
+                <span class="font-title-md text-title-md text-on-surface">Repeat Transaction Monthly</span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">Schedule recurrent ledger entry</span>
+              </div>
+              <button aria-checked="false" id="toggle-repeat"
+                class="w-11 h-6 rounded-full bg-surface-container-high p-0.5 flex items-center transition-colors toggle-btn"
+                role="switch" type="button">
+                <span
+                  class="w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm transform transition-transform"></span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="flex flex-col pr-space-sm">
+                <span class="font-title-md text-title-md text-on-surface">Exclude from Monthly Average</span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">Omit extraordinary outlays from
+                  baseline</span>
+              </div>
+              <button aria-checked="false" id="toggle-exclude"
+                class="w-11 h-6 rounded-full bg-surface-container-high p-0.5 flex items-center transition-colors toggle-btn"
+                role="switch" type="button">
+                <span
+                  class="w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm transform transition-transform"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-space-xs">
+          <button id="record-btn"
+            class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-secondary-container via-primary-container to-primary text-on-primary font-title-lg text-title-lg flex items-center justify-center gap-2 shadow-[0_8px_24px_-4px_rgba(141,75,0,0.35)] active:scale-[0.99] transition-all"
+            type="button">
+            <span class="material-symbols-outlined text-[22px]"
+              style="font-variation-settings: 'FILL' 1;">check_circle</span>
+            <span id="record-label">Record Expense — ₹0.00</span>
+          </button>
+          <div
+            class="flex items-center justify-center gap-1.5 mt-2 text-on-surface-variant font-label-md text-label-md">
+            <span class="material-symbols-outlined text-[13px] text-primary">lock</span>
+            <span>Audited Ledger Entry • Saved to your account</span>
+          </div>
+        </div>
+      </div>
+    </div><!-- /screen-add -->
+
+    <!-- ─── SCREEN: ANALYTICS ─────────────────────────────────── -->
+    <div id="screen-analytics" class="screen flex-col w-full">
+      <div class="flex flex-col w-full px-gutter-sm space-y-space-md pb-6">
+
+        <!-- Period Filter -->
+        <div class="flex items-center justify-between pt-space-xs">
+          <div class="flex items-center gap-space-xs bg-surface-container-high p-1 rounded-full">
+            <button data-period="this"
+              class="period-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-primary shadow-sm transition-all active-period"
+              type="button">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+              <span id="an-this-month-label"
+                class="font-label-md text-label-md tracking-wider uppercase text-on-surface font-semibold">This
+                Month</span>
+            </button>
+            <button data-period="last"
+              class="period-btn flex items-center gap-1 px-3 py-1.5 rounded-full text-on-surface-variant hover:text-on-surface transition-colors"
+              type="button">
+              <span id="an-last-month-label" class="font-label-md text-label-md tracking-wider uppercase">Last
+                Month</span>
+            </button>
+          </div>
+          <button id="an-calendar-toggle" aria-label="View Spend Calendar" title="View Spend Calendar"
+            class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-primary shadow-sm active:scale-95 transition-all"
+            type="button">
+            <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+          </button>
+        </div>
+
+        <!-- Last Month Spend Banner -->
+        <div
+          class="w-full bg-surface-container-lowest rounded-xl px-space-md py-3 shadow-[0_2px_10px_rgba(28,27,25,0.03)] flex items-center justify-between border border-outline-variant/20">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div
+              class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]">history</span>
+            </div>
+            <div class="min-w-0">
+              <span id="an-last-month-caption"
+                class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant block">Last Month
+                Spend</span>
+              <span id="an-last-month-total" class="font-title-md text-title-md text-on-surface font-bold">₹0.00</span>
+            </div>
+          </div>
+          <span id="an-mom-diff-badge"
+            class="font-label-md text-label-md px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-semibold shrink-0">0%
+            vs last mo</span>
+        </div>
+
+        <!-- Interactive Spend Calendar (Toggled by calendar icon) -->
+        <div id="an-calendar-panel"
+          class="kinetix-panel-slide hidden w-full bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_24px_-4px_rgba(28,27,25,0.06)] space-y-3 border border-outline-variant/30">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="font-label-md text-label-md uppercase tracking-wider text-primary font-bold block">Spend
+                Calendar</span>
+              <h3 id="an-cal-month-title" class="font-title-lg text-title-lg text-on-surface">Month Year</h3>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="an-cal-prev" aria-label="Previous Month"
+                class="w-8 h-8 rounded-full bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface transition-colors"
+                type="button">
+                <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+              </button>
+              <button id="an-cal-next" aria-label="Next Month"
+                class="w-8 h-8 rounded-full bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface transition-colors"
+                type="button">
+                <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center pt-1">
+            <span class="font-label-md text-[10px] text-on-surface-variant uppercase">Mon</span>
+            <span class="font-label-md text-[10px] text-on-surface-variant uppercase">Tue</span>
+            <span class="font-label-md text-[10px] text-on-surface-variant uppercase">Wed</span>
+            <span class="font-label-md text-[10px] text-on-surface-variant uppercase">Thu</span>
+            <span class="font-label-md text-[10px] text-on-surface-variant uppercase">Fri</span>
+            <span class="font-label-md text-[10px] text-on-surface-variant uppercase">Sat</span>
+            <span class="font-label-md text-[10px] text-on-surface-variant uppercase">Sun</span>
+          </div>
+
+          <div id="an-cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+          <div id="an-cal-day-details" class="pt-2 border-t border-surface-container-high space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="an-cal-selected-label"
+                class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Tap a date to
+                inspect spends</span>
+              <span id="an-cal-selected-total" class="font-title-md text-title-md text-primary font-bold"></span>
+            </div>
+            <div id="an-cal-selected-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Donut Card -->
+        <div
+          class="w-full bg-surface-container-lowest rounded-xl shadow-[0_4px_24px_-4px_rgba(28,27,25,0.06),0_1px_3px_0_rgba(141,75,0,0.03)] p-space-md relative overflow-hidden">
+          <div
+            class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-primary-fixed/25 blur-2xl pointer-events-none">
+          </div>
+          <div class="flex items-center justify-between mb-space-sm relative z-10">
+            <span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Capital
+              Allocation</span>
+            <span
+              class="font-label-md text-label-md px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant">INR
+              Portfolio</span>
+          </div>
+          <div class="relative flex items-center justify-center my-space-sm">
+            <svg class="w-56 h-56 transform -rotate-90" viewBox="0 0 160 160">
+              <defs>
+                <linearGradient id="amberGold" x1="0%" x2="100%" y1="0%" y2="100%">
+                  <stop offset="0%" stop-color="#b15f00"></stop>
+                  <stop offset="100%" stop-color="#fd8a42"></stop>
+                </linearGradient>
+                <linearGradient id="terracotta" x1="0%" x2="100%" y1="0%" y2="100%">
+                  <stop offset="0%" stop-color="#9b4500"></stop>
+                  <stop offset="100%" stop-color="#d97706"></stop>
+                </linearGradient>
+                <linearGradient id="mintSage" x1="0%" x2="100%" y1="0%" y2="100%">
+                  <stop offset="0%" stop-color="#2d6a4f"></stop>
+                  <stop offset="100%" stop-color="#52b788"></stop>
+                </linearGradient>
+                <linearGradient id="warmHoney" x1="0%" x2="100%" y1="0%" y2="100%">
+                  <stop offset="0%" stop-color="#a36700"></stop>
+                  <stop offset="100%" stop-color="#ffb95f"></stop>
+                </linearGradient>
+                <linearGradient id="warmIvoryStone" x1="0%" x2="100%" y1="0%" y2="100%">
+                  <stop offset="0%" stop-color="#887364"></stop>
+                  <stop offset="100%" stop-color="#ded9d6"></stop>
+                </linearGradient>
+              </defs>
+              <circle cx="80" cy="80" fill="none" r="62" stroke="#f2ede9" stroke-width="12"></circle>
+              <circle id="donut-seg-0" class="transition-all duration-700 ease-out" cx="80" cy="80" fill="none" r="62"
+                stroke="url(#amberGold)" stroke-dasharray="0 389.56" stroke-dashoffset="0" stroke-linecap="round"
+                stroke-width="12"></circle>
+              <circle id="donut-seg-1" class="transition-all duration-700 ease-out" cx="80" cy="80" fill="none" r="62"
+                stroke="url(#terracotta)" stroke-dasharray="0 389.56" stroke-dashoffset="0" stroke-linecap="round"
+                stroke-width="12"></circle>
+              <circle id="donut-seg-2" class="transition-all duration-700 ease-out" cx="80" cy="80" fill="none" r="62"
+                stroke="url(#mintSage)" stroke-dasharray="0 389.56" stroke-dashoffset="0" stroke-linecap="round"
+                stroke-width="12"></circle>
+              <circle id="donut-seg-3" class="transition-all duration-700 ease-out" cx="80" cy="80" fill="none" r="62"
+                stroke="url(#warmHoney)" stroke-dasharray="0 389.56" stroke-dashoffset="0" stroke-linecap="round"
+                stroke-width="12"></circle>
+              <circle id="donut-seg-4" class="transition-all duration-700 ease-out" cx="80" cy="80" fill="none" r="62"
+                stroke="url(#warmIvoryStone)" stroke-dasharray="0 389.56" stroke-dashoffset="0" stroke-linecap="round"
+                stroke-width="12"></circle>
+            </svg>
+            <div
+              class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
+              <span
+                class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-medium">Total
+                Spent</span>
+              <span id="an-total-spent"
+                class="font-number-metric-sm text-number-metric-sm text-on-surface tracking-tight mt-0.5">₹0.00</span>
+              <div
+                class="mt-1 flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface text-[11px] font-semibold tracking-tight shadow-sm">
+                <span id="an-delta-badge" class="text-on-surface-variant font-bold">0%</span>
+                <span class="text-on-surface-variant text-[10px] font-normal">of inflow</span>
+              </div>
+            </div>
+          </div>
+          <!-- Legend -->
+          <div class="grid grid-cols-2 gap-y-2 gap-x-3 pt-space-xs">
+            <div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-primary-container shrink-0"></span>
+                <span class="font-body-sm text-body-sm text-on-surface truncate">Food &amp; Dining</span>
+              </div>
+              <span id="an-pct-dining" class="font-label-md text-label-md text-on-surface font-semibold ml-1">0%</span>
+            </div>
+            <div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+                <span class="font-body-sm text-body-sm text-on-surface truncate">Housing</span>
+              </div>
+              <span id="an-pct-housing" class="font-label-md text-label-md text-on-surface font-semibold ml-1">0%</span>
+            </div>
+            <div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-700 shrink-0"></span>
+                <span class="font-body-sm text-body-sm text-on-surface truncate">Groceries</span>
+              </div>
+              <span id="an-pct-groceries"
+                class="font-label-md text-label-md text-on-surface font-semibold ml-1">0%</span>
+            </div>
+            <div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-tertiary-container shrink-0"></span>
+                <span class="font-body-sm text-body-sm text-on-surface truncate">Transport</span>
+              </div>
+              <span id="an-pct-transport"
+                class="font-label-md text-label-md text-on-surface font-semibold ml-1">0%</span>
+            </div>
+            <div class="col-span-2 flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <span class="font-body-sm text-body-sm text-on-surface truncate">Shopping &amp; Others</span>
+              </div>
+              <span id="an-pct-other" class="font-label-md text-label-md text-on-surface font-semibold ml-1">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Spend Alert -->
+        <div
+          class="w-full bg-primary-fixed/30 rounded-xl p-space-sm flex items-start gap-space-sm shadow-[0_2px_12px_rgba(177,95,0,0.06)] relative overflow-hidden">
+          <div
+            class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 text-on-primary mt-0.5 shadow-sm">
+            <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+          </div>
+          <div class="flex flex-col min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="font-label-md text-label-md uppercase tracking-wider text-primary font-bold">Smart Spend
+                Alert</span>
+              <span class="w-1 h-1 rounded-full bg-primary"></span>
+              <span class="font-body-sm text-[11px] text-on-surface-variant">Real-time</span>
+            </div>
+            <p id="an-smart-alert" class="font-body-sm text-body-sm text-on-surface mt-0.5 leading-snug">
+              Add your first ₹ transaction to unlock real-time spending insights.
+            </p>
+          </div>
+        </div>
+
+        <!-- Detailed Breakdown -->
+        <div class="flex items-center justify-between pt-space-xs">
+          <div class="flex items-center gap-2">
+            <h2 class="font-headline-sm text-headline-sm text-on-surface">Detailed Breakdown</h2>
+            <span id="an-cat-count-badge"
+              class="font-label-md text-label-md px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-medium">5
+              Categories</span>
+          </div>
+        </div>
+
+        <!-- Category Cards (Rendered dynamically, starts at ₹0.00) -->
+        <div id="an-category-cards" class="flex flex-col space-y-space-sm"></div>
+
+        <div class="w-full pt-space-xs flex items-center justify-center gap-2 text-on-surface-variant/80">
+          <span class="material-symbols-outlined text-[16px] text-primary">verified</span>
+          <span class="font-body-sm text-body-sm italic">Verified against private vaults • Real-time
+            synchronization</span>
+        </div>
+      </div>
+    </div><!-- /screen-analytics -->
+
+    <!-- ─── SCREEN: TRENDS ────────────────────────────────────── -->
+    <div id="screen-trends" class="screen flex-col w-full">
+      <div class="flex flex-col w-full px-margin-sm space-y-space-md pb-space-lg">
+
+        <!-- Header + Period -->
+        <div class="flex items-center justify-between pt-space-xs">
+          <div>
+            <span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant block">Macro Yield
+              &amp; Burn</span>
+            <h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mt-0.5">Trends &amp; Averages
+            </h1>
+          </div>
+          <div class="flex items-center space-x-1 bg-surface-container-high p-1 rounded-full" id="period-toggle">
+            <button data-tr-period="6M"
+              class="period-tab px-space-sm py-0.5 rounded-full text-label-md font-label-md bg-surface-container-lowest text-primary shadow-sm"
+              type="button">6M</button>
+            <button data-tr-period="12M"
+              class="period-tab px-space-sm py-0.5 rounded-full text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors"
+              type="button">12M</button>
+            <button data-tr-period="YTD"
+              class="period-tab px-space-sm py-0.5 rounded-full text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors"
+              type="button">YTD</button>
+          </div>
+        </div>
+
+        <!-- Velocity Ledger Card -->
+        <div
+          class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_20px_-2px_rgba(28,27,25,0.04)] relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-primary/5 blur-2xl pointer-events-none">
+          </div>
+          <div class="flex items-center justify-between mb-space-sm relative z-10">
+            <div class="flex items-center space-x-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+              <span class="font-label-md text-label-md text-on-surface-variant tracking-wider uppercase">Velocity Ledger
+                (INR)</span>
+            </div>
+            <span
+              class="bg-surface-container-low text-tertiary font-label-md text-label-md px-2 py-0.5 rounded-full flex items-center gap-1">
+              <span class="material-symbols-outlined text-[13px]"
+                style="font-variation-settings: 'FILL' 1;">verified</span>
+              Live
+            </span>
+          </div>
+          <div class="mb-space-md relative z-10">
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Total Monthly Burn</span>
+            <div class="flex items-baseline space-x-3 mt-0.5">
+              <span id="tr-avg-burn"
+                class="font-number-metric-lg text-number-metric-lg text-on-surface tracking-tight">₹0.00</span>
+              <div
+                class="flex items-center space-x-1 bg-surface-container text-on-surface-variant px-2 py-0.5 rounded-full text-label-md font-label-md">
+                <span class="material-symbols-outlined text-[14px]">trending_flat</span>
+                <span id="tr-burn-pct">0.0%</span>
+              </div>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Updates automatically as you record ₹
+              transactions.</p>
+          </div>
+          <div
+            class="grid grid-cols-2 gap-space-sm pt-space-sm bg-surface-container-low/60 p-space-sm rounded-lg relative z-10">
+            <div class="flex flex-col">
+              <span class="font-label-md text-label-md uppercase text-on-surface-variant">Daily Spend Avg</span>
+              <span id="tr-daily-avg" class="font-title-lg text-title-lg text-on-surface mt-0.5">₹0.00</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span> Per day
+              </span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label-md text-label-md uppercase text-on-surface-variant">Highest Expense</span>
+              <span id="tr-highest" class="font-title-lg text-title-lg text-on-surface mt-0.5">₹0</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Single outlay</span>
+            </div>
+            <div class="flex flex-col pt-space-xs">
+              <span class="font-label-md text-label-md uppercase text-on-surface-variant">Total Inflow</span>
+              <span id="tr-inflow" class="font-title-lg text-title-lg text-on-surface mt-0.5">₹0</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Recorded credits</span>
+            </div>
+            <div class="flex flex-col pt-space-xs">
+              <span class="font-label-md text-label-md uppercase text-on-surface-variant">Net Savings Rate</span>
+              <span id="tr-savings-rate" class="font-title-lg text-title-lg text-tertiary mt-0.5">0.0%</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Of total inflow</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MoM Chart Card -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_20px_-2px_rgba(28,27,25,0.04)]">
+          <div class="flex items-start justify-between mb-space-sm">
+            <div>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface">Month-over-Month</h2>
+              <span class="font-body-sm text-body-sm text-on-surface-variant">Spending vs Inflow Ledger (INR)</span>
+            </div>
+            <div class="flex items-center space-x-3 text-label-md font-label-md">
+              <div class="flex items-center space-x-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-primary"></span>
+                <span class="text-on-surface-variant">Spend</span>
+              </div>
+              <div class="flex items-center space-x-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-surface-container-highest"></span>
+                <span class="text-on-surface-variant">Inflow</span>
+              </div>
+            </div>
+          </div>
+          <div id="tr-mom-bars" class="flex items-end justify-between gap-1 h-40 px-1 pt-9 relative overflow-visible">
+          </div>
+          <!-- Current Summary -->
+          <div class="mt-space-sm bg-surface-container-low rounded-lg p-space-sm flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+              <div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+                <span class="material-symbols-outlined text-[18px]">calendar_today</span>
+              </div>
+              <div>
+                <div class="flex items-baseline space-x-1.5">
+                  <span class="font-title-md text-title-md text-on-surface">Current Month Spend:</span>
+                  <span id="tr-current-spend" class="font-title-md text-title-md text-primary">₹0.00</span>
+                </div>
+                <p id="tr-current-note" class="font-body-sm text-body-sm text-on-surface-variant">No expenses recorded
+                  yet.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Benchmark Deltas -->
+        <div class="grid grid-cols-2 gap-space-sm">
+          <div
+            class="bg-surface-container-lowest p-space-sm rounded-xl shadow-[0_2px_12px_rgba(28,27,25,0.03)] flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-label-md text-label-md text-on-surface-variant uppercase">Total Expenses</span>
+              <div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center text-tertiary">
+                <span class="material-symbols-outlined text-[15px]">arrow_upward</span>
+              </div>
+            </div>
+            <div class="mt-2">
+              <span id="tr-total-out" class="font-number-metric-sm text-number-metric-sm text-on-surface">₹0.00</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant block mt-0.5">All-time outflow</span>
+            </div>
+          </div>
+          <div
+            class="bg-surface-container-lowest p-space-sm rounded-xl shadow-[0_2px_12px_rgba(28,27,25,0.03)] flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-label-md text-label-md text-on-surface-variant uppercase">Net Cashflow</span>
+              <div class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[15px]">account_balance_wallet</span>
+              </div>
+            </div>
+            <div class="mt-2">
+              <span id="tr-net-flow" class="font-number-metric-sm text-number-metric-sm text-on-surface">₹0.00</span>
+              <span class="font-body-sm text-body-sm text-primary block mt-0.5">Inflow minus outflow</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Temporal Velocity Card -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_20px_-2px_rgba(28,27,25,0.04)]">
+          <div class="flex items-center justify-between mb-space-sm">
+            <div class="flex items-center space-x-1.5">
+              <span class="material-symbols-outlined text-primary text-[20px]">pace</span>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface">Temporal Velocity</h2>
+            </div>
+            <span
+              class="bg-surface-container px-2 py-0.5 rounded-full text-label-md font-label-md text-on-surface-variant">Realtime</span>
+          </div>
+          <div class="space-y-space-sm">
+            <div class="flex justify-between items-baseline">
+              <span class="font-title-md text-title-md text-on-surface">Monthly Decile Split</span>
+              <span id="tr-decile-summary" class="font-label-lg text-label-lg text-primary">0% in Days 1–10</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-surface-container flex overflow-hidden p-0.5 gap-1">
+              <div id="tr-bar-d1" class="h-full rounded-l-full bg-primary transition-all duration-500"
+                style="width: 0%;"></div>
+              <div id="tr-bar-d2" class="h-full bg-secondary-container transition-all duration-500" style="width: 0%;">
+              </div>
+              <div id="tr-bar-d3" class="h-full rounded-r-full bg-outline-variant transition-all duration-500"
+                style="width: 0%;"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-1 pt-1 text-center font-body-sm text-body-sm">
+              <div class="flex flex-col items-center">
+                <div class="flex items-center space-x-1">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  <span class="font-label-md text-label-md text-on-surface">D1–10</span>
+                </div>
+                <span id="tr-lbl-d1" class="text-on-surface-variant text-[11px] mt-0.5">0% (₹0)</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div class="flex items-center space-x-1">
+                  <span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+                  <span class="font-label-md text-label-md text-on-surface">D11–20</span>
+                </div>
+                <span id="tr-lbl-d2" class="text-on-surface-variant text-[11px] mt-0.5">0% (₹0)</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div class="flex items-center space-x-1">
+                  <span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+                  <span class="font-label-md text-label-md text-on-surface">D21–31</span>
+                </div>
+                <span id="tr-lbl-d3" class="text-on-surface-variant text-[11px] mt-0.5">0% (₹0)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Day of Week Velocity -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_20px_-2px_rgba(28,27,25,0.04)]">
+          <div class="flex items-center justify-between mb-space-sm">
+            <div>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface">Day of Week Velocity</h2>
+              <span class="font-body-sm text-body-sm text-on-surface-variant">Discretionary capital distribution</span>
+            </div>
+            <div
+              class="flex items-center space-x-1 bg-surface-container px-2 py-0.5 rounded-full text-label-md font-label-md text-primary">
+              <span class="material-symbols-outlined text-[13px]">bolt</span>
+              <span id="tr-dow-peak">No peak yet</span>
+            </div>
+          </div>
+          <div id="tr-dow-bars" class="grid grid-cols-7 gap-1.5 items-end h-32 pt-4 px-1"></div>
+        </div>
+      </div>
+    </div><!-- /screen-trends -->
+
+    <!-- ─── SCREEN: SETTINGS ──────────────────────────────────── -->
+    <div id="screen-settings" class="screen flex-col w-full">
+      <div class="flex flex-col w-full px-gutter-sm space-y-space-md pb-8">
+        <div class="flex items-center justify-between pt-space-xs">
+          <div class="flex items-center gap-2.5">
+            <button id="settings-back-btn" aria-label="Back to Overview"
+              class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors"
+              type="button">
+              <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+            </button>
+            <div>
+              <span
+                class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant block">Preferences</span>
+              <h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface leading-tight">Settings &amp;
+                Reminders</h1>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications Permission Card -->
+        <div
+          class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_20px_-2px_rgba(28,27,25,0.04)] space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+                <span class="material-symbols-outlined text-[22px]">notifications_active</span>
+              </div>
+              <div>
+                <h2 class="font-title-md text-title-md text-on-surface">Allow Notifications</h2>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Receive daily expense reminders &amp;
+                  alerts</p>
+              </div>
+            </div>
+            <span id="st-notif-status"
+              class="font-label-md text-label-md px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant shrink-0">Not
+              Enabled</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="st-allow-notif-btn"
+              class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container active:scale-[0.99] transition-all flex items-center justify-center gap-1.5"
+              type="button">
+              <span class="material-symbols-outlined text-[18px]">notifications</span>
+              <span id="st-allow-notif-label">Allow Notifications</span>
+            </button>
+            <button id="st-test-notif-btn"
+              class="py-2.5 px-4 rounded-xl bg-surface-container-low text-on-surface font-label-lg text-label-lg hover:bg-surface-container active:scale-[0.99] transition-all flex items-center justify-center gap-1.5 border border-outline-variant/40"
+              type="button">
+              <span class="material-symbols-outlined text-[18px]">send</span>
+              <span>Test Notification</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Reminder Time (AM/PM) Card -->
+        <div
+          class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_20px_-2px_rgba(28,27,25,0.04)] space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary shrink-0">
+                <span class="material-symbols-outlined text-[22px]">alarm</span>
+              </div>
+              <div>
+                <h2 class="font-title-md text-title-md text-on-surface">Daily Reminder</h2>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Schedule a daily check-in in AM / PM format
+                </p>
+              </div>
+            </div>
+            <button id="st-reminder-toggle" aria-checked="false" aria-label="Enable Daily Reminder"
+              class="w-12 h-7 rounded-full bg-surface-container-high p-1 transition-colors flex items-center"
+              role="switch" type="button">
+              <span class="w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm transition-transform"></span>
+            </button>
+          </div>
+
+          <div class="bg-surface-container-low rounded-xl p-3 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Reminder
+                Time</span>
+              <span id="st-time-preview" class="font-title-md text-title-md text-primary font-bold">08:30 PM</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="st-hour"
+                  class="font-label-md text-[10px] uppercase text-on-surface-variant block mb-1">Hour</label>
+                <select id="st-hour"
+                  class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-title-md text-title-md border border-outline-variant/40 focus:outline-none focus:ring-2 focus:ring-primary/40"></select>
+              </div>
+              <div>
+                <label for="st-minute"
+                  class="font-label-md text-[10px] uppercase text-on-surface-variant block mb-1">Minute</label>
+                <select id="st-minute"
+                  class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-title-md text-title-md border border-outline-variant/40 focus:outline-none focus:ring-2 focus:ring-primary/40"></select>
+              </div>
+              <div>
+                <span class="font-label-md text-[10px] uppercase text-on-surface-variant block mb-1">Period</span>
+                <div class="grid grid-cols-2 gap-1 bg-surface-container-high p-1 rounded-lg">
+                  <button id="st-ampm-am" data-ampm="AM"
+                    class="st-ampm-btn py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant transition-all"
+                    type="button">AM</button>
+                  <button id="st-ampm-pm" data-ampm="PM"
+                    class="st-ampm-btn py-1.5 rounded-md font-label-md text-label-md bg-primary text-on-primary shadow-sm transition-all"
+                    type="button">PM</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="st-reminder-note"
+                class="font-label-md text-[10px] uppercase text-on-surface-variant block mb-1">Reminder Message</label>
+              <input id="st-reminder-note" type="text" maxlength="80"
+                placeholder="Time to log today's ₹ expenses in Kinetix!"
+                class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm border border-outline-variant/40 focus:outline-none focus:ring-2 focus:ring-primary/40" />
+            </div>
+          </div>
+
+          <button id="st-save-settings-btn"
+            class="w-full py-3 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow-[0_4px_16px_rgba(141,75,0,0.25)] hover:bg-primary-container active:scale-[0.99] transition-all"
+            type="button">
+            Save Reminder Settings
+          </button>
+          <p id="st-save-msg" class="hidden font-body-sm text-body-sm text-tertiary text-center font-medium"></p>
+        </div>
+
+        <!-- Note on Browser Notifications -->
+        <div class="bg-primary-fixed/25 rounded-xl p-space-sm flex items-start gap-2.5 border border-primary/15">
+          <span class="material-symbols-outlined text-primary text-[18px] mt-0.5">info</span>
+          <p class="font-body-sm text-body-sm text-on-surface leading-relaxed">
+            Daily reminders trigger automatically at your chosen AM/PM time while Kinetix is open in your browser. Use
+            <strong>Test Notification</strong> above anytime to verify OS/browser delivery.
+          </p>
+        </div>
+      </div>
+    </div><!-- /screen-settings -->
+
+  </main>
+
+  <!-- Edit Transaction Date Modal -->
+  <div id="edit-tx-date-modal"
+    class="kinetix-modal-backdrop hidden fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div
+      class="kinetix-modal-card w-full max-w-sm bg-surface-container-lowest rounded-2xl p-space-md shadow-[0_20px_50px_rgba(28,27,25,0.22)] border border-outline-variant/40 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+          <span class="material-symbols-outlined text-[22px]">edit_calendar</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-headline-sm text-headline-sm text-on-surface leading-snug">Change Date &amp; Time</h2>
+          <p id="edit-tx-date-summary" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 truncate"></p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="edit-tx-date-input"
+            class="font-label-md text-[10px] uppercase tracking-wider text-on-surface-variant block mb-1.5">Date</label>
+          <input id="edit-tx-date-input" type="date"
+            class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-title-md text-title-md border border-outline-variant/40 focus:outline-none focus:ring-2 focus:ring-primary/40" />
+        </div>
+        <div>
+          <label for="edit-tx-time-input"
+            class="font-label-md text-[10px] uppercase tracking-wider text-on-surface-variant block mb-1.5">Time</label>
+          <input id="edit-tx-time-input" type="time"
+            class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-title-md text-title-md border border-outline-variant/40 focus:outline-none focus:ring-2 focus:ring-primary/40" />
+        </div>
+      </div>
+      <div class="flex items-center gap-2 pt-1">
+        <button id="edit-tx-date-cancel"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-title-md transition-colors border border-outline-variant/40"
+          type="button">
+          Cancel
+        </button>
+        <button id="edit-tx-date-save"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-md text-title-md shadow-sm transition-colors"
+          type="button">
+          Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share & Export Modal -->
+  <div id="export-modal"
+    class="kinetix-modal-backdrop hidden fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div
+      class="kinetix-modal-card w-full max-w-sm bg-surface-container-lowest rounded-2xl p-space-md shadow-[0_20px_50px_rgba(28,27,25,0.22)] border border-outline-variant/40 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+            <span class="material-symbols-outlined text-[20px]">ios_share</span>
+          </div>
+          <div>
+            <h2 class="font-headline-sm text-headline-sm text-on-surface leading-tight">Share &amp; Export</h2>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Export CSV or share your INR summary</p>
+          </div>
+        </div>
+        <button id="export-close-btn" aria-label="Close"
+          class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant"
+          type="button">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <button id="export-csv-btn"
+          class="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-left transition-colors"
+          type="button">
+          <span class="material-symbols-outlined text-[20px] text-primary">download</span>
+          <div>
+            <span class="font-title-md text-title-md text-on-surface block">Download CSV</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant block">Spreadsheet-ready ledger (Excel /
+              Sheets)</span>
+          </div>
+        </button>
+        <button id="export-share-btn"
+          class="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-left transition-colors"
+          type="button">
+          <span class="material-symbols-outlined text-[20px] text-primary">share</span>
+          <div>
+            <span class="font-title-md text-title-md text-on-surface block">Share Summary</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant block">Send balance &amp; spend
+              snapshot</span>
+          </div>
+        </button>
+        <button id="export-copy-btn"
+          class="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-left transition-colors"
+          type="button">
+          <span class="material-symbols-outlined text-[20px] text-primary">content_copy</span>
+          <div>
+            <span id="export-copy-label" class="font-title-md text-title-md text-on-surface block">Copy Summary</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant block">Copy formatted ₹ totals to
+              clipboard</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- ═══════════════════════════════════════════════════════════
+       FLOATING BOTTOM NAVIGATION
+  ════════════════════════════════════════════════════════════ -->
+  <nav id="bottom-nav"
+    class="hidden fixed bottom-4 left-0 right-0 z-50 px-5 pb-safe pointer-events-none flex justify-center">
+    <div id="nav-track"
+      class="ios-glass-dock pointer-events-auto relative w-full max-w-[368px] h-[68px] px-3.5 flex items-center justify-around rounded-full">
+      <div id="nav-indicator" aria-hidden="true"></div>
+
+      <!-- Overview -->
+      <button
+        class="nav-link active-nav flex flex-col items-center justify-center flex-1 max-w-[84px] h-12 rounded-full"
+        data-screen="overview" type="button">
+        <span class="material-symbols-outlined text-[22px]">account_balance_wallet</span>
+        <span class="font-label-md text-[10px] mt-0.5 tracking-tight">Overview</span>
+      </button>
+
+      <!-- Add Button -->
+      <button
+        class="nav-link nav-fab flex flex-col items-center justify-center flex-1 max-w-[76px] h-12 rounded-full active:scale-95"
+        data-screen="add" type="button">
+        <span class="material-symbols-outlined text-[26px]">add</span>
+      </button>
+
+      <!-- Analytics -->
+      <button class="nav-link flex flex-col items-center justify-center flex-1 max-w-[84px] h-12 rounded-full"
+        data-screen="analytics" type="button">
+        <span class="material-symbols-outlined text-[22px]">analytics</span>
+        <span class="font-label-md text-[10px] mt-0.5 tracking-tight">Analytics</span>
+      </button>
+
+      <!-- Trends -->
+      <button class="nav-link flex flex-col items-center justify-center flex-1 max-w-[84px] h-12 rounded-full"
+        data-screen="trends" type="button">
+        <span class="material-symbols-outlined text-[22px]">trending_up</span>
+        <span class="font-label-md text-[10px] mt-0.5 tracking-tight">Trends</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       APP SCRIPTS
+  ════════════════════════════════════════════════════════════ -->
+  <script type="module" src="./app.js"></script>
+</body>
+
+</html>
