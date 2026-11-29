@@ -1,0 +1,17 @@
+{
+  "firestore": {
+    "database": "kinetix-db",
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      "**/.*",
+      "**/.certs/**",
+      "**/node_modules/**",
+      "https_server.py"
+    ]
+  }
+}

@@ -1,0 +1,162 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures,
+    // all strictly scoped under /users/{uid} (requiring authenticated
+    // ownership with a verified email address):
+    //
+    // 1. Collection: /users/{uid}/transactions/{txId}
+    //    Document ID: {txId}
+    //    Fields:
+    //      - id: string (required, non-empty, <= 64 chars, immutable)
+    //      - type: string (required, 'expense' or 'income')
+    //      - amount: number (required, > 0 and <= 1000000000)
+    //      - category: string (required, non-empty, <= 64 chars)
+    //      - memo: string (required, 0..200 chars)
+    //      - timestamp: string (required, non-empty, <= 64 chars)
+    //
+    // 2. Collection: /users/{uid}/categories/{catId}
+    //    Document ID: {catId}
+    //    Fields:
+    //      - id: string (required, non-empty, <= 64 chars, immutable)
+    //      - name: string (required, non-empty, <= 40 chars)
+    //      - emoji: string (required, non-empty, <= 16 chars)
+    //
+    // 3. Collection: /users/{uid}/settings/{docId}
+    //    Document ID: 'preferences' only
+    //    Fields:
+    //      - reminderEnabled: bool (required)
+    //      - hour: int (required, 1..12)
+    //      - minute: int (required, 0..59)
+    //      - ampm: string (required, 'AM' or 'PM')
+    //      - note: string (required, 0..120 chars)
+    //      - lastFiredDate: string (required, 0..20 chars)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user has a verified email address
+    function isEmailVerified() {
+      return isAuthenticated() &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email_verified == true;
+    }
+
+    // Check if the authenticated, email-verified user owns the path {userId}
+    function isOwner(userId) {
+      return isAuthenticated() &&
+             request.auth.uid == userId &&
+             isEmailVerified();
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that all required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate string type and inclusive length bounds
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+             request.resource.data[field].size() >= minLen &&
+             request.resource.data[field].size() <= maxLen;
+    }
+
+    // Ensure immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidTransaction(data) {
+      let allowedFields = ['id', 'type', 'amount', 'category', 'memo', 'timestamp'];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             validStringLength('id', 1, 64) &&
+             data.type is string && data.type in ['expense', 'income'] &&
+             data.amount is number && data.amount > 0 && data.amount <= 1000000000 &&
+             validStringLength('category', 1, 64) &&
+             validStringLength('memo', 0, 200) &&
+             validStringLength('timestamp', 1, 64);
+    }
+
+    function isValidCategory(data) {
+      let allowedFields = ['id', 'name', 'emoji'];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             validStringLength('id', 1, 64) &&
+             validStringLength('name', 1, 40) &&
+             validStringLength('emoji', 1, 16);
+    }
+
+    function isValidPreferences(data) {
+      let allowedFields = ['reminderEnabled', 'hour', 'minute', 'ampm', 'note', 'lastFiredDate'];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             data.reminderEnabled is bool &&
+             data.hour is int && data.hour >= 1 && data.hour <= 12 &&
+             data.minute is int && data.minute >= 0 && data.minute <= 59 &&
+             data.ampm is string && data.ampm in ['AM', 'PM'] &&
+             validStringLength('note', 0, 120) &&
+             validStringLength('lastFiredDate', 0, 20);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{uid}/transactions/{txId} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidTransaction(request.resource.data);
+      allow update: if isOwner(uid) &&
+                       isValidTransaction(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['id']);
+      allow delete: if isOwner(uid);
+    }
+
+    match /users/{uid}/categories/{catId} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidCategory(request.resource.data);
+      allow update: if isOwner(uid) &&
+                       isValidCategory(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['id']);
+      allow delete: if isOwner(uid);
+    }
+
+    match /users/{uid}/settings/preferences {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidPreferences(request.resource.data);
+      allow update: if isOwner(uid) && isValidPreferences(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // ===============================================================
+    // Default Deny Fallback
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
