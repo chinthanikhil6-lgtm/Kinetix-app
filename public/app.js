@@ -498,6 +498,16 @@ function clearAuthForm() {
   setAuthMessage('');
 }
 
+/** Toggle visibility of authenticated header actions and floating bottom nav. */
+function setAppChromeVisible(visible) {
+  ['header-actions', 'bottom-nav'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('hidden', !visible);
+    el.classList.toggle('flex', visible);
+  });
+}
+
 function enterApp(user) {
   currentUser = user;
   clearAuthForm();
@@ -513,15 +523,12 @@ function enterApp(user) {
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   document.getElementById('overview-greeting').textContent = `${greet}, ${displayName.split(' ')[0]}`;
 
-  document.getElementById('header-actions').classList.remove('hidden');
-  document.getElementById('header-actions').classList.add('flex');
-  document.getElementById('bottom-nav').classList.remove('hidden');
-
   loadTransactions();
   loadCustomCategories();
   loadSettings();
   renderCategoryGrid();
   renderAll();
+  setAppChromeVisible(true);
   navigateTo('overview');
   requestAnimationFrame(() => updateNavIndicator('overview', true));
   if (!user.isGuest && db) {
@@ -644,9 +651,7 @@ function exitAppToAuth() {
   document.getElementById('account-email').textContent = 'Local session';
   document.getElementById('overview-greeting').textContent = 'Hello';
   document.getElementById('account-menu').classList.add('hidden');
-  document.getElementById('header-actions').classList.add('hidden');
-  document.getElementById('header-actions').classList.remove('flex');
-  document.getElementById('bottom-nav').classList.add('hidden');
+  setAppChromeVisible(false);
   renderCategoryGrid();
   renderAll();
   renderSettingsUI();
@@ -847,9 +852,7 @@ if (auth) {
       if (!activeUser.emailVerified) {
         currentUser = null;
         stopFirestoreSync();
-        document.getElementById('header-actions').classList.add('hidden');
-        document.getElementById('header-actions').classList.remove('flex');
-        document.getElementById('bottom-nav').classList.add('hidden');
+        setAppChromeVisible(false);
         navigateTo('auth');
         showVerifyBanner(activeUser.email || '');
         return;
@@ -1273,8 +1276,12 @@ document.getElementById('recent-activity-list')?.addEventListener('click', (e) =
 function renderAll() {
   const now = new Date();
   const monthName = now.toLocaleString('en-IN', { month: 'long' });
+  const thisMonthKey = getMonthKey(now);
+  const thisMonthTx = transactions.filter(t => getMonthKey(parseSafeDate(t.timestamp)) === thisMonthKey);
   const totalIn = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const totalOut = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  const monthExpenses = thisMonthTx.filter(t => t.type === 'expense');
+  const monthOut = monthExpenses.reduce((s, t) => s + t.amount, 0);
   const net = totalIn - totalOut;
   const inCount = transactions.filter(t => t.type === 'income').length;
 
@@ -1282,7 +1289,8 @@ function renderAll() {
   const netParts = inrFormatter.format(Math.abs(net)).split('.');
   const sign = net < 0 ? '-' : '';
   document.getElementById('ov-net-balance').innerHTML = `${sign}₹${escapeHtml(netParts[0])}<span class="text-headline-sm font-headline-sm text-on-surface-variant">.${escapeHtml(netParts[1])}</span>`;
-  document.getElementById('ov-tx-count-label').textContent = `${transactions.length} transaction${transactions.length === 1 ? '' : 's'}`;
+  const txCountEl = document.getElementById('ov-tx-count-label');
+  if (txCountEl) txCountEl.textContent = `${transactions.length} transaction${transactions.length === 1 ? '' : 's'}`;
   document.getElementById('overview-subtitle').textContent = `Here is your financial pulse for ${monthName}`;
   document.getElementById('add-available-balance').textContent = `${formatINR(net)} Available`;
 
@@ -1292,25 +1300,25 @@ function renderAll() {
   const desktopBadge = document.getElementById('ov-net-badge-desktop');
   if (desktopBadge) desktopBadge.innerHTML = badgeHtml;
 
-  // Dual Cashflow
+  // Dual Cashflow (Total Out resets to ₹0 at the start of each new month)
   document.getElementById('ov-total-in').textContent = formatINR(totalIn);
   document.getElementById('ov-in-sub').textContent = `${inCount} inflow${inCount === 1 ? '' : 's'}`;
-  document.getElementById('ov-total-out').textContent = formatINR(totalOut);
-  const outRatio = totalIn > 0 ? Math.round((totalOut / totalIn) * 100) : 0;
+  document.getElementById('ov-total-out').textContent = formatINR(monthOut);
+  const outRatio = totalIn > 0 ? Math.round((monthOut / totalIn) * 100) : 0;
   document.getElementById('ov-out-sub').textContent = `${outRatio}% of income`;
 
-  // Spending Benchmark
+  // Spending Benchmark (Current month)
   const expenses = transactions.filter(t => t.type === 'expense');
   const dayOfMonth = Math.max(1, now.getDate());
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const avgTxSpend = expenses.length > 0 ? totalOut / expenses.length : 0;
-  const dailyBurn = totalOut / dayOfMonth;
+  const avgTxSpend = monthExpenses.length > 0 ? monthOut / monthExpenses.length : 0;
+  const dailyBurn = monthOut / dayOfMonth;
   const projected = dailyBurn * daysInMonth;
   const ceiling = totalIn > 0 ? totalIn / daysInMonth : 0;
   const buffer = ceiling - dailyBurn;
-  const projPct = totalIn > 0 ? Math.min(100, Math.round((projected / totalIn) * 100)) : (totalOut > 0 ? 100 : 0);
+  const projPct = totalIn > 0 ? Math.min(100, Math.round((projected / totalIn) * 100)) : (monthOut > 0 ? 100 : 0);
 
-  document.getElementById('ov-bench-status').textContent = expenses.length === 0 ? 'No Data' : (totalIn > 0 && projected > totalIn ? 'Over Pace' : 'On Track');
+  document.getElementById('ov-bench-status').textContent = monthExpenses.length === 0 ? 'No Data' : (totalIn > 0 && projected > totalIn ? 'Over Pace' : 'On Track');
   document.getElementById('ov-avg-spend').textContent = formatINR(avgTxSpend);
   document.getElementById('ov-daily-burn').innerHTML = `${escapeHtml(formatINR(dailyBurn))}<span class="text-body-sm text-on-surface-variant font-body-sm font-normal"> / day</span>`;
   document.getElementById('ov-ceiling').textContent = `Ceiling: ${formatINR(ceiling)}/day`;
