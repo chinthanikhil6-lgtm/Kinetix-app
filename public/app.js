@@ -1470,6 +1470,7 @@ function renderSparkline() {
   const tooltip = document.getElementById('ov-spark-tooltip');
   const crosshair = document.getElementById('ov-spark-crosshair');
   const hoverDot = document.getElementById('ov-spark-hover-dot');
+  const desktopBadge = document.getElementById('ov-net-badge-desktop');
   if (!wrap || !tooltip || !crosshair || !hoverDot) return;
 
   function showAtClientX(clientX) {
@@ -1493,20 +1494,40 @@ function renderSparkline() {
     hoverDot.setAttribute('cy', nearest.y.toFixed(1));
     hoverDot.classList.remove('hidden');
 
-    const deltaText = nearest.delta === 0
+    const badgeHtml = nearest.delta === 0
       ? ''
-      : ` · ${nearest.delta > 0 ? '+' : '-'}${formatINR(Math.abs(nearest.delta), true)}`;
-    const metaText = nearest.date && nearest.date !== 'Start' ? ` (${nearest.date})` : '';
-    tooltip.innerHTML = `<span class="font-bold">${escapeHtml(formatINR(nearest.balance))}</span> <span class="opacity-80">${escapeHtml(nearest.label)}${escapeHtml(deltaText)}${escapeHtml(metaText)}</span>`;
-    const pctLeft = Math.max(16, Math.min(84, (nearest.x / 420) * 100));
-    tooltip.style.left = `${pctLeft}%`;
+      : `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+          nearest.delta > 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-error-container text-on-error-container'
+        }">${nearest.delta > 0 ? '+' : '-'}${escapeHtml(formatINR(Math.abs(nearest.delta), true))}</span>`;
+    const metaLine = (nearest.date && nearest.date !== 'Start')
+      ? `${nearest.label} · ${nearest.date}`
+      : nearest.label;
+    tooltip.innerHTML = `
+      <div class="flex items-center gap-1.5">
+        <span class="font-bold text-on-surface text-[12px] leading-tight tabular-nums">${escapeHtml(formatINR(nearest.balance))}</span>
+        ${badgeHtml}
+      </div>
+      <div class="text-[11px] text-on-surface-variant truncate leading-tight mt-0.5">${escapeHtml(metaLine)}</div>`;
+
     tooltip.classList.remove('hidden');
+    desktopBadge?.classList.add('opacity-0');
+
+    const tipW = tooltip.offsetWidth || 150;
+    if (tipW + 8 >= rect.width) {
+      tooltip.style.left = '50%';
+    } else {
+      const halfTip = tipW / 2;
+      const centerPx = (nearest.x / 420) * rect.width;
+      const clampedPx = Math.max(halfTip + 4, Math.min(rect.width - halfTip - 4, centerPx));
+      tooltip.style.left = `${clampedPx.toFixed(1)}px`;
+    }
   }
 
   function hideHover() {
     tooltip.classList.add('hidden');
     crosshair.classList.add('hidden');
     hoverDot.classList.add('hidden');
+    desktopBadge?.classList.remove('opacity-0');
   }
 
   wrap.addEventListener('mousemove', (e) => showAtClientX(e.clientX));

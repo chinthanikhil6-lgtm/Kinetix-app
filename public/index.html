@@ -230,6 +230,18 @@
         inset 0 -1px 1px rgba(28, 27, 25, 0.04);
     }
 
+    /* Liquid Glass chart hover pill */
+    .kinetix-glass-tooltip {
+      background: linear-gradient(180deg, rgba(255, 253, 250, 0.92) 0%, rgba(252, 245, 238, 0.84) 100%);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 10px 26px -6px rgba(141, 75, 0, 0.18),
+        0 2px 6px rgba(28, 27, 25, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
     /* Extra mini glass pill for selected option */
     #nav-indicator {
       position: absolute;
@@ -571,13 +583,13 @@
             <!-- Right Desktop Badge + Smooth Wave Area Chart -->
             <div class="flex-1 min-w-0 flex flex-col items-end">
               <span id="ov-net-badge-desktop"
-                class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md font-semibold mb-1">
+                class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md font-semibold mb-1 transition-opacity duration-150">
                 <span class="material-symbols-outlined text-[14px]">trending_flat</span>
                 0.0%
               </span>
-              <div id="ov-spark-wrap" class="relative w-full select-none cursor-crosshair">
+              <div id="ov-spark-wrap" class="relative w-full pt-4 select-none cursor-crosshair">
                 <div id="ov-spark-tooltip"
-                  class="hidden pointer-events-none absolute -top-1 left-0 z-20 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface text-[11px] font-label-md px-2.5 py-1 rounded-lg shadow-md whitespace-nowrap">
+                  class="kinetix-glass-tooltip hidden pointer-events-none absolute -top-6 left-0 z-20 -translate-x-1/2 max-w-[240px] rounded-2xl px-3 py-1.5 whitespace-nowrap transition-[left] duration-75 ease-out">
                 </div>
                 <svg class="w-full h-24 overflow-visible" fill="none" preserveAspectRatio="none" viewBox="0 0 420 82">
                   <defs>
@@ -606,7 +618,7 @@
                   <path id="ov-spark-line" d="M0,66 L420,66" filter="url(#amberDrop)" stroke="url(#balanceStroke)"
                     stroke-linecap="round" stroke-linejoin="round" stroke-width="2.75"></path>
 
-                  <line id="ov-spark-crosshair" class="hidden" x1="0" x2="0" y1="10" y2="74" stroke="#a85506"
+                  <line id="ov-spark-crosshair" class="hidden" x1="0" x2="0" y1="6" y2="74" stroke="#a85506"
                     stroke-dasharray="2 2" stroke-opacity="0.4" stroke-width="1.2"></line>
                   <circle id="ov-spark-hover-dot" class="hidden" cx="0" cy="66" fill="#ffffff" r="4" stroke="#b15f00"
                     stroke-width="2.2"></circle>
@@ -1781,7 +1793,7 @@
   <!-- ═══════════════════════════════════════════════════════════
        APP SCRIPTS
   ════════════════════════════════════════════════════════════ -->
-  <script type="module" src="./app.js?v=20261203"></script>
+  <script type="module" src="./app.js?v=20261203-2"></script>
 </body>
 
 </html>
